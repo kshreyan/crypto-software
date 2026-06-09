@@ -1,0 +1,78 @@
+# ============================================================================
+# config.yaml -- every tunable knob lives here. Edit this, never the code.
+# ============================================================================
+
+logging:
+  level: INFO
+  file: scanner.log
+
+data:
+  base_url: "https://fapi.binance.com"   # Binance USDT-M futures PUBLIC data
+  candle_history: 240        # daily candles to pull per symbol (~8 months)
+  min_candles: 120           # skip symbols with less history than this
+  min_age_days: 90           # exclude coins listed < 90 days ago
+  analyze_closed_candles_only: true   # drop today's still-forming candle
+  timeout_sec: 15
+  max_retries: 4
+  retry_backoff_sec: 2
+  cache_dir: "./.cache"
+
+universe:
+  top_n: 100                 # scan the 100 most liquid USDT perps
+  min_age_days: 90
+
+# Indicator periods (match TradingView defaults)
+indicators:
+  rsi_period: 14
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  bb_period: 20
+  bb_std: 2.0
+  atr_period: 14
+
+support_resistance:
+  pivot_left: 3
+  pivot_right: 3
+  cluster_tol_pct: 0.02      # group swing levels within 2% of each other
+
+chart_patterns:
+  lookback: 60               # candles to scan for double/triple tops & bottoms
+  level_tol_pct: 0.03        # how close two tops/bottoms must be to "match"
+
+# Confluence score weights (must sum to 100). These are CONVENTIONAL GUESSES,
+# not fitted parameters. Changing them changes rankings; it does not create edge.
+weights:
+  candlestick: 15
+  trend: 15
+  volume: 15
+  support_resistance: 15
+  rsi: 10
+  macd: 10
+  bollinger: 5
+  dow_pattern: 10
+  btc_confirmation: 5
+
+selection:
+  min_score: 85              # only shortlist setups at/above this confluence
+  shortlist_per_side: 5      # how many candidates to show per side
+
+# Illustrative trade-plan geometry (ATR multiples). Reference levels only.
+trade_plan:
+  stop_atr_mult: 1.5
+  tp1_atr_mult: 3.0
+  tp2_atr_mult: 5.0
+
+# Backtest cost assumptions -- keep these realistic/pessimistic on purpose.
+backtest:
+  taker_fee_pct: 0.05        # per side
+  daily_funding_pct: 0.01    # rough perpetual funding drag per day held
+  slippage_pct: 0.05         # entry slippage
+  max_hold_days: 20
+
+output:
+  dir: "./reports"
+
+notifications:
+  telegram: false            # set true + env vars to enable
+  email: false               # set true + env vars to enable
